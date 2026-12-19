@@ -2,7 +2,7 @@
 
 # Mikhail Kuznetsov
 
-### Independent Senior Backend Engineer · Go · Distributed Systems
+### Senior Backend Engineer · Go · Distributed Systems
 
 I build reliable backend systems for pricing, payments, antifraud, data
 infrastructure, and crypto/Web3 products. **5+ years in production backend
@@ -21,8 +21,7 @@ engineering.**
 | [inDrive](https://github.com/inDriver) | Dec 2025 – Jun 2026 | Global mobility · recommended pricing |
 
 I work best on systems where correctness, throughput, and operational clarity
-matter. I’m currently independent and open to senior backend, infrastructure,
-and SRE opportunities.
+matter.
 
 ## Selected work
 
