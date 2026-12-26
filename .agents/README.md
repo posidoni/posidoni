@@ -7,5 +7,4 @@ Agents should produce small, verified local diffs. Mikhail reviews public-facing
 Compatibility entrypoints:
 
 - Claude Code: [`../CLAUDE.md`](../CLAUDE.md)
-- Codex: [`../CODEX.md`](../CODEX.md)
 - GitHub Copilot: [`../.github/copilot-instructions.md`](../.github/copilot-instructions.md)

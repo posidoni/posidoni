@@ -7,4 +7,3 @@ This directory is a human-readable signpost. The canonical editing contract rema
 Other assistant entrypoints:
 
 - Claude Code: [`../CLAUDE.md`](../CLAUDE.md)
-- Codex: [`../CODEX.md`](../CODEX.md)
