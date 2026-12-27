@@ -11,5 +11,5 @@ tmp/
 __pycache__/
 *.py[cod]
 
-# This extension is output by `exiftool`
-*.original
+# `exiftool` keeps the file with its metadata under this name
+*_original
