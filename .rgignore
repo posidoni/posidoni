@@ -1,7 +1,0 @@
-.git/
-.claude/
-.DS_Store
-tmp/
-__pycache__/
-*.pyc
-*.log
