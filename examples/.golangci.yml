@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://golangci-lint.run/jsonschema/golangci.jsonschema.json
+---
+# The strict start for a new Go project: everything is on, and each linter that is off says why.
+#
+#   golangci-lint fmt ./...   format
+#   golangci-lint run ./...   lint, and fail on a file that is not formatted
+#
+# Fix the cause first. An exception stands on one line of code, with a reason:
+#   //nolint:gosec // the path is a constant
+version: "2"
+
+issues:                       # the defaults hide findings: show all of them
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+formatters:
+  enable:
+    - gci                     # order of the imports
+    - gofumpt                 # stricter than gofmt
+    - golines                 # breaks long lines
+  settings:
+    gci:
+      custom-order: true
+      sections: [standard, default, localmodule]  # Go itself, other people, this module
+    gofumpt:
+      extra:
+        group-params: true    # f(a, b string), not f(a string, b string)
+        clothe-returns: true  # no naked return
+    golines:
+      max-len: 120
+
+linters:
+  default: all
+  disable:
+    - depguard                # does nothing useful without a list of forbidden packages
+    - exhaustruct             # the zero value of a field is fine
+    - gomodguard              # replaced by gomodguard_v2
+    - ireturn                 # some libraries hand out interfaces
+    - mnd                     # a number next to its meaning is no magic
+    - nlreturn                # empty lines are my choice
+    - noinlineerr             # `if err := f(); err != nil` is good Go
+    - paralleltest            # parallel only where it saves time
+    - testpackage             # a test may look inside its package
+    - varnamelen              # `i`, `r` and `ctx` are clear
+    - wsl                     # replaced by wsl_v5
+    - wsl_v5                  # empty lines are my choice
+  settings:
+    govet:
+      enable-all: true
+      disable: [fieldalignment]  # the order of fields is for people
+    nolintlint:
+      require-explanation: true
+      require-specific: true
