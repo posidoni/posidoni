@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+---
+# How I write a Taskfile, mostly for a project that I share with a team. The project is made up: a small Go service
+# called "hello".
+#
+#   task                      list of the tasks
+#   task check                the gate before a commit
+#   task deploy ENV=staging   a task with a required variable
+version: "3"
+
+# Strict mode for every command: stop at the first error, at an unset variable and at a failure inside a pipe.
+set: [errexit, nounset, pipefail]
+
+vars:
+  APP: hello                # `task build APP=other` overrides it
+  BIN: "bin/{{.APP}}"       # built from the line above: one place to change a name
+
+# The names mean the same in every repository: check, lint, test, fmt, build, run.
+# One plain command per task, no shell `if` or `case`: `requires`, `preconditions` and `sources` say it better.
+# `desc` says what the person gets. A task without `desc` is hidden from the list.
+tasks:
+  default:
+    cmds: [task --list]
+    silent: true            # print the list, not the command
+
+  check:
+    desc: "The gate before a commit: lint and test; changes nothing"
+    deps: [lint, test]      # `deps` run in parallel, so they must not need each other
+
+  lint:
+    desc: Check the Go code; changes nothing
+    cmds: [golangci-lint run ./...]
+
+  test:
+    desc: Run all tests with the race detector
+    cmds: [go test -race ./...]
+
+  fmt:
+    desc: Rewrite the Go files the way lint wants them
+    cmds: [golangci-lint fmt ./...]
+
+  build:
+    desc: Build the program; skipped while no source has changed
+    sources: [go.mod, go.sum, "**/*.go"]
+    generates: ["{{.BIN}}"]
+    cmds:
+      - go build -o '{{.BIN}}' .  # Go puts the commit into the program by itself
+
+  run:
+    desc: Build and start the program with the settings of .env
+    dotenv: [.env]          # git ignores it; `.env.example` shows the names without values
+    preconditions:          # checked before `cmds`, but after `deps`: so `build` is a command here
+      - sh: test -f .env
+        msg: "No .env yet. Run: cp .env.example .env"
+    cmds:
+      - task: build
+      - "./{{.BIN}}"
+
+  deploy:
+    desc: "Deploy one environment: task deploy ENV=staging"
+    requires:
+      vars:
+        - name: ENV         # a missing or a wrong value stops here, before anything runs
+          enum: [staging, production]
+    prompt: "Deploy {{.APP}} to {{.ENV}}?"
+    cmds:
+      - kubectl --context '{{.ENV}}' rollout restart 'deployment/{{.APP}}'
