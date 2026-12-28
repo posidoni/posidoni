@@ -120,7 +120,7 @@ As you see, many things could go wrong with any network call.
 In professional data centers these troubles are not so common, but the
 traffic is so high, that:
 
-if that chance of network seg. is 1e-6 (0.000001%)
+if that chance of network seg. is 1e-6 (0.0001%)
 and we handle 1e+6 (1.000.000) transactions, 1 transaction will be
 lost/corrupted.
 

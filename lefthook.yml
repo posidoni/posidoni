@@ -23,4 +23,6 @@ pre-commit:
       tags:  'core'
       stage_fixed: true
       glob: "*.{png,jpeg,jpg,gif,webp,bmp,tiff,pdf}"
-      run: "exiftool -All= {staged_files}"
+      # Without -overwrite_original the file with its metadata stays beside the clean one as <name>_original.
+      # In a PDF the old metadata can be brought back: clean it with another tool before you add it.
+      run: "exiftool -overwrite_original -All= {staged_files}"
