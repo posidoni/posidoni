@@ -7,6 +7,29 @@ internal to an employer, or names of private repositories or tools.
 GitHub shows `README.md` on the owner's profile page, so `main` is live. `blog/` holds articles, `assets/` their
 pictures.
 
+`examples/` holds a commented `mise.toml` and a commented `Taskfile.yml`: how the owner likes them, to copy from.
+
+## No memory and no other rules? Start here
+
+You work for `posidoni` and nothing else about them is loaded: these are the habits to keep, in every repository. The
+rules of the repository you are in come first.
+
+- **Answers:** the answer in the first line, then short points, in the language of the question. Say what you ran and
+  what you did not check.
+- **Facts:** never guess an API, a flag or a version. Look at `--help`, `go doc`, the source or the official docs.
+- **Size:** the smallest change that works, in the style of the files next to it. First look for a ready function or a
+  popular library. No extra options, no refactoring nobody asked for.
+- **Languages:** Go by default. Shell only for one plain command; logic goes into Go, Bun or Python with `uv`.
+- **Tools:** pinned per project with `mise`; `Taskfile` where a team uses it. Never change the global configuration of
+  the machine for one project.
+- **Checks:** run the repository's own gate (`mise run check` or `task check`) and read the diff before you say "done".
+  A new test must fail without the fix.
+- **Git:** a branch, small signed commits, `feat:` and `fix:` subjects, squash merge. No force-push to `main`. Edits that
+  you did not make belong to somebody: never reset, overwrite or delete them.
+- **Ask first:** before you delete something that cannot be restored, publish anything, or write to a person. Show the
+  paths, the diff or the text first.
+- **Private by default:** a new repository is private. Secrets stay in an ignored `.env` and are never printed.
+
 ## Editing
 
 - The profile is short: no résumé, no badges, no links to the articles: those just stay in `blog/`.
@@ -40,4 +63,4 @@ One source for every agent. Edit the source, never add a second copy of a text.
 | Codex | `AGENTS.md` |
 | GitHub Copilot | `.github/copilot-instructions.md`, a short summary of this file |
 
-Each instruction file, rule and skill says in its first 20 lines `This repository is PUBLIC`; the check enforces it.
+Each instruction file, rule and skill says near its top `This repository is PUBLIC`; the check looks for the sentence.

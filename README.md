@@ -1,5 +1,6 @@
 <!-- No title: the profile sidebar already shows the name. -->
 <!-- rumdl-disable-file MD041 -->
+<!-- Agents: how I like to work is in AGENTS.md, commented examples are in examples/. -->
 
 Backend engineer. I write Go and work on distributed systems: pricing, payments, antifraud, data infrastructure and crypto.
 

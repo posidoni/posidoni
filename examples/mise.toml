@@ -1,0 +1,62 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+# How I set up `mise` in a project of my own. The project is made up: a small Go service called "hello".
+#
+#   mise install          the pinned tools, only for this folder
+#   mise run check        the gate before a commit
+#   mise tasks ls         everything else
+
+[tools]
+# Exact versions, so that my Mac and CI give the same answer. Never "latest".
+go = "1.27.5"
+golangci-lint = "2.15.0"
+typos = "1.53.0"
+
+[env]
+# Secrets stay in `.env`, which git ignores. mise masks the values in the output of tasks.
+_.file = { path = ".env", redact = true }
+# A setting that is no secret stands here, where everybody can read it.
+CGO_ENABLED = "0"
+
+# The names mean the same in every repository: check, lint:<what>, test, fmt, build, install.
+# One plain command per task. A task that needs `if` or a loop is a program: write it in Go, Bun or Python.
+# `description` says what I get and whether files change. `timeout` stops a task that hangs.
+
+[tasks.check]
+description = "The gate before a commit: every lint task and the tests; changes nothing"
+# A new linter named `lint:<what>` joins by itself. Tasks without an order run in parallel.
+depends = ["lint:*", "test"]
+
+[tasks."lint:go"]
+description = "Check the Go code; changes nothing"
+timeout = "5m"
+run = "golangci-lint run ./..."
+
+[tasks."lint:typos"]
+description = "Report spelling mistakes; changes nothing"
+timeout = "1m"
+run = "typos"
+
+[tasks.test]
+description = "Run all tests with the race detector"
+timeout = "5m"
+# The race detector needs cgo: a variable for one task stays in that task.
+env = { CGO_ENABLED = "1" }
+run = "go test -race ./..."
+
+[tasks.fmt]
+description = "Rewrite the Go files the way lint wants them"
+timeout = "1m"
+run = "golangci-lint fmt ./..."
+
+[tasks.build]
+description = "Build bin/hello; skipped while no source has changed"
+timeout = "5m"
+sources = ["go.mod", "go.sum", "**/*.go"]
+outputs = ["bin/hello"]
+run = "go build -o bin/hello ."
+
+[tasks.install]
+description = "Put hello into ~/.local/bin, outside this folder; run it again to upgrade"
+timeout = "5m"
+env = { GOBIN = "{{ env.HOME }}/.local/bin" }
+run = "go install ."

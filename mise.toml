@@ -1,4 +1,11 @@
-# One gate, the same here and in CI: `mise run check`.
+#:schema https://mise.jdx.dev/schema/mise.json
+# One gate, the same here and in CI: `mise run check`. A simple setup to copy from: examples/mise.toml.
+
+[settings]
+# Exact versions are enough for these linters: no lock file with checksums.
+lockfile = false
+# The whole run, so that nothing hangs.
+task.timeout = "5m"
 
 [tools]
 actionlint = "1.7.12"
@@ -6,81 +13,77 @@ actionlint = "1.7.12"
 gitleaks = "8.30.1"
 lychee = "0.24.2"
 rumdl = "0.4.4"
+task = "3.55.0"
+tombi = "1.12.6"
+typos = "1.53.0"
+yamllint = "1.38.0"
 
 [tasks.check]
-description = "All checks"
-depends = ["check:markdown", "check:links", "check:web", "check:secrets", "check:pictures", "check:workflows", "check:agents"]
+description = "The gate before a commit: every lint task; changes nothing"
+depends = ["lint:*"]
 
-[tasks."check:markdown"]
+[tasks.fmt]
+description = "Rewrite the TOML and Markdown files the way lint wants them"
+run = ["tombi format", "rumdl fmt --disable MD013 ."]
+
+[tasks."lint:markdown"]
 description = "Markdown lint"
 # MD013 (line length): articles are not wrapped.
 run = "rumdl check --disable MD013 ."
 
-[tasks."check:links"]
+[tasks."lint:links"]
 description = "Links inside the repository: the file and the heading must exist"
 run = "lychee --offline --no-progress --hidden --include-fragments ."
 
-[tasks."check:web"]
-description = "Links to the web: fails only when a page is gone (404, 410)"
-# No network, timeouts, rate limits, bot walls and 5xx say nothing about the link: they are printed and do not fail.
-shell = "bash -euo pipefail -c"
-run = '''
-out=$(lychee --no-progress --hidden --scheme https --scheme http --max-retries 1 \
-  --accept '100..=403,405..=409,411..=999' --accept-timeouts . 2>&1) || true
-printf '%s\n' "$out"
-# Exit code 2 is a bad link or a wrong flag: only the summary line proves that lychee ran.
-if ! grep -qE '[0-9]+ Total ' <<<"$out"; then exit 1; fi
-if grep -qE '^\[(404|410)\]' <<<"$out"; then exit 1; fi
-'''
-
-[tasks."check:secrets"]
+[tasks."lint:secrets"]
 description = "Secrets in the files and in the history"
 run = [
   "gitleaks dir --redact --no-banner .",
   "gitleaks git --redact --no-banner .",
 ]
 
-[tasks."check:pictures"]
-description = "No GPS, author or device metadata in pictures and documents"
-shell = "bash -euo pipefail -c"
-run = '''
-bad=0
-while IFS= read -r -d '' file; do
-  [[ -f $file ]] || continue
-  tags=$(exiftool -a -G1 -s '-GPS*' -LocationInformation -Location -City -Sub-location \
-    -Artist -Author -Creator -By-line -XPAuthor -LastModifiedBy -OwnerName -CameraOwnerName \
-    -Make -Model -LensModel -HostComputer '-*SerialNumber' "./$file")
-  if [[ -n $tags ]]; then
-    printf '%s has metadata:\n%s\n' "$file" "$tags" >&2
-    bad=1
-  fi
-done < <(git ls-files -z --cached --others --exclude-standard -- \
-  ':(icase)*.jpg' ':(icase)*.jpeg' ':(icase)*.png' ':(icase)*.gif' ':(icase)*.webp' ':(icase)*.heic' \
-  ':(icase)*.tif' ':(icase)*.tiff' ':(icase)*.bmp' ':(icase)*.svg' ':(icase)*.pdf' ':(icase)*.mp4' ':(icase)*.mov')
-if ((bad)); then
-  echo "Strip a picture: mise exec -- exiftool -all= --icc_profile:all -tagsfromfile @ -orientation -overwrite_original FILE" >&2
-  echo "A PDF keeps the old values inside and an SVG cannot be written: export the file again instead." >&2
-fi
-exit "$bad"
-'''
+[tasks."lint:pictures"]
+description = "No place, author or device in the metadata of pictures and documents"
+# A line of exiftool that starts with `[` is a tag it found. `-ver` first: without exiftool the second line would pass.
+# Clean a picture: mise exec -- exiftool -all= --icc_profile:all -tagsfromfile @ -orientation -overwrite_original FILE
+# A PDF keeps the old values inside and an SVG cannot be written: export those again.
+run = [
+  "exiftool -ver > /dev/null",
+  "! exiftool -r -a -G1 -s '-GPS*' '-Location*' -City -Sub-location -Artist -Author -Creator -By-line -XPAuthor -LastModifiedBy '-*OwnerName' -Make -Model -LensModel -HostComputer '-*SerialNumber' . | grep -B 5 '^\\['",
+]
 
-[tasks."check:workflows"]
+[tasks."lint:workflows"]
 description = "Workflow lint"
 run = "actionlint"
 
-[tasks."check:agents"]
-description = "Every agent file says that the repository is public"
-shell = "bash -euo pipefail -c"
-run = '''
-bad=0
-while IFS= read -r -d '' file; do
-  [[ -f $file ]] || continue
-  if ! grep -qF 'This repository is PUBLIC' <(head -n 20 "./$file"); then
-    echo "$file: add 'This repository is PUBLIC' to its first 20 lines" >&2
-    bad=1
-  fi
-done < <(git ls-files -z --cached --others --exclude-standard -- \
-  CLAUDE.md AGENTS.md '*/CLAUDE.md' '*/AGENTS.md' '.claude/*.md' '.agents/*.md' \
-  .github/copilot-instructions.md '.github/instructions/*.md')
-exit "$bad"
-'''
+[tasks."lint:agents"]
+description = "Every agent file says that the repository is public; prints the files that do not"
+# The first line also proves that the link AGENTS.md works; `git grep` does not follow links.
+run = [
+  "grep -q 'This repository is PUBLIC' AGENTS.md",
+  "! git grep --untracked -L 'This repository is PUBLIC' -- '*CLAUDE.md' '.claude/*.md' '.github/*.md'",
+]
+
+[tasks."lint:typos"]
+description = "Spelling mistakes"
+run = "typos --hidden"
+
+[tasks."lint:toml"]
+description = "TOML: format and schema"
+run = ["tombi format --check", "tombi lint"]
+
+[tasks."lint:yaml"]
+description = "YAML lint"
+# `on:` in a workflow is a key and no boolean; `---` is optional; a pinned action has one space before its version.
+run = "yamllint --strict -d '{extends: default, rules: {line-length: {max: 120}, document-start: disable, truthy: {check-keys: false}, comments: {min-spaces-from-content: 1}}}' ."
+
+[tasks."lint:examples"]
+description = "examples/mise.toml and examples/Taskfile.yml parse and their tasks load"
+run = [
+  "MISE_TRUSTED_CONFIG_PATHS=$PWD mise -C examples tasks validate",
+  "task --dir examples --list > /dev/null",
+]
+
+[tasks.links]
+description = "Links to other sites; not in the gate, because it needs the network and some sites refuse robots"
+run = "lychee --no-progress --hidden --scheme https --accept '100..=403,429,999' ."
