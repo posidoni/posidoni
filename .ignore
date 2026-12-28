@@ -1,2 +1,2 @@
-# Read by fd and rg on top of .gitignore: keeps a search with --hidden out of .git
+# Read by fd, rg and lychee on top of .gitignore: keeps a search with --hidden out of .git
 .git/
