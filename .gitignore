@@ -1,12 +1,14 @@
-# See https://help.github.com/ignore-files/ for more about ignoring files.
+# This repository is public.
 
 # Secrets
 .env
 .env.*
 !.env.example
 
-# Local assistant/editor state
-.claude/
+# Local assistant and editor state; the shared agent files in .claude/ are in git
+.claude/settings.local.json
+.claude/worktrees/
+*.local.md
 .DS_Store
 *.log
 tmp/

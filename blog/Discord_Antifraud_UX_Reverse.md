@@ -60,3 +60,7 @@ flowchart LR
 Discord has one of the [best articles for backend engineers ever](https://discord.com/blog/how-discord-stores-trillions-of-messages).
 I consider it a must-read for any engineer interested in database design and
 scaling.
+
+---
+
+[Profile](https://github.com/posidoni) · Also: [Saga: making distributed workflows reliable](./My_Journey_To_Understanding_Saga_2025_01_13_07_25.md)

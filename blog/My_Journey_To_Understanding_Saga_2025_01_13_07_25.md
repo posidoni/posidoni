@@ -61,7 +61,7 @@ because there are not enough connections available to the database.
    database hangs because many transactions are stuck at commit or rollback.
 
 3. Even if everything works fine, what if the network is segmented? The network
-   is unreliable by assumption. What if we face a slow-lorry-style attack?
+   is unreliable by assumption. What if we face a slowloris-style attack?
 
 4. The database and network call are tightly coupled, so a failure in one can
    create a cascade failure in the other.
@@ -73,12 +73,12 @@ because there are not enough connections available to the database.
 
 Also, no fancy stuff will fix this schema. To name a few:
 
-* `BEGIN STATEMENT TIMEOUT 10 sec` — generally, to me this is a good
+- `BEGIN STATEMENT TIMEOUT 10 sec` — generally, to me this is a good
 practice, also this is a decent starting point. However, still, it
 doesn't really solve anything. And for high load apps, in my opinion, such
 timeouts are a bad idea.
 
-* If you are writing Go, `defer func() { ... tx }()` will not help either.
+- If you are writing Go, `defer func() { ... tx }()` will not help either.
   `defer` is not magic and cannot resolve a network call that was received but
   not acknowledged.
 
@@ -148,7 +148,7 @@ Server B is just slow. It received our request, executed logic perfectly
 fine, but time has already run out, A closed the socket (context deadline
 exceeded) and B can never deliver response to A.
 
-This is also extremely common in production e.g. when we are rolling new release
+This is also extremely common in production e.g. when we are rolling out a new release
 with a canary. A very small but noticeable percentage of requests is usually
 lost,
 because the pod that had received them is dead and is replaced by the new one.
@@ -158,7 +158,7 @@ because the pod that had received them is dead and is replaced by the new one.
 
 Yes. The solution is simple and elegant, but it introduces some complexity.
 
-Before reading to the solution, please, consider the following:
+Before reading the solution, please, consider the following:
 
 1. Do you really need such strong atomicity? Maybe you are working in a domain
    where a small number of failed transactions can be recovered from logs or
@@ -167,12 +167,11 @@ Before reading to the solution, please, consider the following:
 2. Can the system be designed so that network calls are safe to retry?
 
 ```txt
-rpc call. __idempotent__. We can retry it as many time as we want, until
+rpc call. __idempotent__. We can retry it as many times as we want, until
 we are sure everything is fine.
 
 db transaction.
 ```
-
 
 In my opinion, the second solution is preferable, although it is not always
 possible.
@@ -187,25 +186,27 @@ Let's define it step by step.
 
 - First, let's figure out what a _transaction_ is.
 
-* RDBMS transaction (like begin/commit/rollback). Yes, but this is too
+<!-- a separate list: "the 3rd definition" below counts only these three -->
+
+- RDBMS transaction (like begin/commit/rollback). Yes, but this is too
 narrow. Transactions are possible even without RDBMS.
 
-* an arbitrary financial action (in old-school fintech) or a public blockchain
+- an arbitrary financial action (in old-school fintech) or a public blockchain
   action (for example, a native transfer or contract call in DeFi)? No,
 also too narrow, limits scope to the very specific domains.
 
-* ⭐ a workflow in one program or across several programs (for example,
+- ⭐ a workflow in one program or across several programs (for example,
   services). It may represent end-to-end business logic or a logically bound
   sequence of actions. It is intended to be _atomic_, have a _lifecycle_, and
   ensure that no important action is silently lost.
 
-I suggest us the 3rd definition. Let me illustrate it with my experience from
+I suggest the 3rd definition. Let me illustrate it with my experience from
 Avito.
 
-User enters website URL and logins to the website. Fills in cart with some
+User enters website URL and logs in to the website. Fills in cart with some
 items and clicks 'checkout'. On the checkout page user is redirected to the
-secure form  (payment gateway), user enters credit card details, clicks
-'ok', redirected to wait page, waits a little and volia - the user sees the
+secure form (payment gateway), user enters credit card details, clicks
+'ok', redirected to wait page, waits a little and voilà - the user sees the
 happy green message that everything went well. - this is a _simplified_
 example from my Avito job.
 
@@ -220,8 +221,8 @@ delivery, return of item A within a week, return of item B within 2 weeks - all
 under same transaction.
 
 In this tx, at least ~10 services are directly involved each of them having very
-different DBs - some of them do not even support transactions :) There is an
-also complex async flow and messages - yet, we still call this business tx, and
+different DBs - some of them do not even support transactions :) There is
+also a complex async flow and messages - yet, we still call this business tx, and
 it works without major errors.
 
 > To conclude.
@@ -258,11 +259,11 @@ Commit? Rollback?
 a reasonable solution.
 
 - My checklist of calling anything saga
-    - we have complex transaction
-    - some steps are async
-    - steps are spread in many microservices. No single HTTP handler can do this
+  - we have complex transaction
+  - some steps are async
+  - steps are spread in many microservices. No single HTTP handler can do this
     operation transactionally and fast.
-    - there is some lifecycle to entity or we have __state machine__
+  - there is some lifecycle to entity or we have **state machine**
 
 #### Orchestration based Saga
 
@@ -335,13 +336,13 @@ saga_name: Item Creation
 
 Step 3. Sometimes, either as part of the logic or by accident, there may be some
 invalid (undesired) state for an item. This way, we may issue a
-_compensating_* call.
+_compensating_\* call.
 
 Also, because this is a stable standalone service, we may subscribe to async
 events and update these items transactionally via transactional outbox/inbox
 patterns.
 
-* - compensating calls are sometimes used in the other meanings. I will
+\* - compensating calls are sometimes used in the other meanings. I will
 leave them out of the scope of the article.
 
 ### Choreography-based Saga
@@ -385,7 +386,7 @@ qualify as sagas, because they included another service acting in its own
 database transaction and recording the event in the queue.
 
   On LinkedIn I mention 'Product Cards Transfer' products that I've contributed
-  in Ozon.  And this project essentially was a classical, textbook orchestration
+  to at Ozon. And this project essentially was a classical, textbook orchestration
   based saga. CMS (system that actually created items there) = pure saga too!
 
   We just called them 'state machines'. At the same time, I find value in using
@@ -395,18 +396,20 @@ database transaction and recording the event in the queue.
 
   Below is the project description from LinkedIn:
 
-        Ozon | Product Cards Transfer
-        One of our team's public flagship products — items cards transfer — solves major pain point of many sellers. Before that, in case of any M&A or even legal status change sellers would have to manually transfer each card from 1st account to the 2nd. This was especially painful for the top sellers with 10M+ cards.
+  ```text
+    Ozon | Product Cards Transfer
+    One of our team's public flagship products — items cards transfer — solves major pain point of many sellers. Before that, in case of any M&A or even legal status change sellers would have to manually transfer each card from 1st account to the 2nd. This was especially painful for the top sellers with 10M+ cards.
 
-        Now our service makes this a one-click UX. The game-changer is that we also properly transfer positive reviews & ratings - that was not possible in past & required lots of eng. effort 🔥
+    Now our service makes this a one-click UX. The game-changer is that we also properly transfer positive reviews & ratings - that was not possible in past & required lots of eng. effort 🔥
+  ```
 
-    > `properly transfer positive reviews & ratings - that was not possible in past & required lots of eng. effort`
-    This communication was async messages that our service received somewhere.
-    Also the transactions (like in Avito) were nested.
+  > `properly transfer positive reviews & ratings - that was not possible in past & required lots of eng. effort`
+  This communication was async messages that our service received somewhere.
+  Also the transactions (like in Avito) were nested.
 
-    The seller made a `request` - this transaction had its own saga.
-    But also each `request` had >=1 items - each of them was also controlled in
-    the same way in the same service.
+  The seller made a `request` - this transaction had its own saga.
+  But also each `request` had >=1 items - each of them was also controlled in
+  the same way in the same service.
 
 - This way, I have worked with sagas almost since day one of my professional life. 🙂
 But understood them really well only after 3 years into it.
@@ -414,3 +417,7 @@ But understood them really well only after 3 years into it.
 ## Credits
 
 - [microservices.io - Saga](https://microservices.io/patterns/data/saga.html)
+
+---
+
+[Profile](https://github.com/posidoni) · Also: [Reverse engineering a Discord antifraud rule](./Discord_Antifraud_UX_Reverse.md)
