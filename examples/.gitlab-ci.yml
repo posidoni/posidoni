@@ -1,0 +1,81 @@
+---
+# How I like GitLab CI for a Go service: strict, short, and every command also runs on a laptop.
+# Every job must be green, none has `allow_failure`. All jobs start at once, so one run shows every problem.
+
+workflow:
+  auto_cancel:
+    on_new_commit: interruptible    # a new push stops the old pipeline
+  rules:                            # one pipeline per change: a merge request, the main branch, a tag
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      auto_cancel:
+        on_new_commit: none         # on the main branch every commit gets its answer
+    - if: $CI_COMMIT_TAG
+
+default:
+  image: golang:1.27.5              # exact versions, never `latest`
+  interruptible: true
+  timeout: 10 minutes               # a job that hangs does not block a runner
+  retry:
+    max: 1
+    when: runner_system_failure     # only when the runner broke: a flaky test gets fixed, not repeated
+  cache:
+    key:
+      files: [go.sum]
+    paths: [.cache/go-mod]
+
+stages: [check]
+
+variables:
+  GOFLAGS: -mod=readonly            # CI never edits go.mod
+  GOMODCACHE: $CI_PROJECT_DIR/.cache/go-mod
+
+lint:                               # linters and formatters, both from .golangci.yml
+  stage: check
+  image: golangci/golangci-lint:v2.15.0  # holds Go 1.27.2: go.mod must not ask for a newer one
+  script:
+    - golangci-lint config verify
+    - golangci-lint run ./...
+
+modules:
+  stage: check
+  script:
+    - go mod tidy -diff             # fails and prints what is missing
+    - go mod verify
+
+test:
+  stage: check
+  script:                           # -shuffle finds tests that need each other, -race finds data races
+    - go test -race -shuffle=on -coverprofile=cover.out ./...
+    - go tool cover -func=cover.out
+  coverage: '/^total:.*?(\d+(?:\.\d+)?)%$/'
+
+vulnerabilities:
+  stage: check
+  script:
+    - go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+
+secrets:
+  stage: check
+  image:
+    name: zricethezav/gitleaks:v8.30.1
+    entrypoint: [""]                # the image starts gitleaks, GitLab needs a shell
+  variables:
+    GIT_DEPTH: 0                    # the whole history: a deleted secret is still a secret
+  cache: []
+  script:
+    - gitleaks git --redact --no-banner .
+
+files:                              # spelling and format of everything that is not Go
+  stage: check
+  image: ghcr.io/jdx/mise:2026.11.15-debian
+  variables:
+    MISE_TRUSTED_CONFIG_PATHS: $CI_PROJECT_DIR  # else mise refuses to read mise.toml
+  cache: []                         # no Go modules here: yamllint would check their files too
+  script:
+    - mise exec typos@1.53.0 -- typos --hidden
+    - >-                            # a Python tool: uv installs it
+      mise exec uv@0.14.0 yamllint@1.38.0 --
+      yamllint --strict -d '{extends: default, rules: {line-length: {max: 120}}}' .
+    - mise exec tombi@1.12.6 -- tombi format --check
+    - mise exec rumdl@0.4.4 -- rumdl check .
