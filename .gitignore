@@ -8,6 +8,7 @@
 # Local assistant and editor state; the shared agent files in .claude/ are in git
 .claude/settings.local.json
 .claude/worktrees/
+mise.local.toml
 *.local.md
 .DS_Store
 *.log
