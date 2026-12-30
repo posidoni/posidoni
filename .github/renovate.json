@@ -10,6 +10,15 @@
     ":ignoreModulesAndTests"
   ],
   "minimumReleaseAge": "7 days",
+  "packageRules": [
+    {
+      "description": "Renovate needs the conda channel, mise does not",
+      "matchDepNames": [
+        "conda:exiftool"
+      ],
+      "overridePackageName": "conda-forge/exiftool"
+    }
+  ],
   "schedule": [
     "* * 1 * *"
   ],
