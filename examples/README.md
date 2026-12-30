@@ -4,6 +4,7 @@ Small commented files to copy from. The project in them is made up: a Go service
 
 - [mise.toml](mise.toml): tools and tasks of a project of my own
 - [Taskfile.yml](Taskfile.yml): tasks of a project that I share with a team
+- [Makefile](Makefile): `make <task>` for a project on mise, passes every name on to `mise run`
 - [.golangci.yml](.golangci.yml): Go linters and formatters, everything on
 - [.gitlab-ci.yml](.gitlab-ci.yml): GitLab CI, strict
 
