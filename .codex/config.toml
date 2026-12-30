@@ -1,0 +1,8 @@
+#:schema https://developers.openai.com/codex/config-schema.json
+# Minimal setup for Codex: the rules are in AGENTS.md, which it reads by itself. Loaded only in a trusted project.
+
+developer_instructions = "This repository is PUBLIC. Read AGENTS.md first. Never push or publish without a yes from the owner."
+
+# The sandbox has no network by default, so a push has to ask.
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"

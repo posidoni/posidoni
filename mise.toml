@@ -13,7 +13,7 @@ actionlint = "1.7.12"
 gitleaks = "8.30.1"
 golangci-lint = "2.15.0"
 lychee = "0.24.2"
-"pipx:check-jsonschema" = "0.40.0"
+"pypi:check-jsonschema" = "0.40.0"
 rumdl = "0.4.4"
 task = "3.55.0"
 tombi = "1.12.8"
@@ -63,7 +63,7 @@ description = "Every agent file says that the repository is public; prints the f
 # The first line also proves that the link AGENTS.md works; `git grep` does not follow links.
 run = [
   "grep -q 'This repository is PUBLIC' AGENTS.md",
-  "! git grep --untracked -L 'This repository is PUBLIC' -- '*CLAUDE.md' '.claude/*.md' '.github/*.md'",
+  "! git grep --untracked -L 'This repository is PUBLIC' -- '*CLAUDE.md' '.claude/*.md' '.github/*.md' '.codex/*.toml'",
 ]
 
 [tasks."lint:typos"]
@@ -73,6 +73,10 @@ run = "typos --hidden"
 [tasks."lint:toml"]
 description = "TOML: format and schema"
 run = ["tombi format --check", "tombi lint"]
+
+[tasks."lint:json"]
+description = "Renovate config against its schema"
+run = "check-jsonschema --builtin-schema vendor.renovate .github/renovate.json"
 
 [tasks."lint:yaml"]
 description = "YAML lint"

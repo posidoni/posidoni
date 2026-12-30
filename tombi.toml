@@ -1,2 +1,2 @@
 # Without this file tombi reads the config of the user, and a Mac and CI could format differently.
-toml-version = "v1.1.0"
+toml-version = "v1.0.0"

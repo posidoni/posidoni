@@ -1,8 +1,16 @@
-# GitHub profile of `posidoni`
+# GitHub profile of `posidoni`: a PUBLIC repository
 
-**This repository is PUBLIC.** Anyone can read all of it: every commit on every branch, pull request titles and texts, CI
-logs, and the agent files, this one included. Never write here secrets, private paths, colleagues' names, anything
-internal to an employer, or names of private repositories or tools.
+> [!CAUTION]
+> **This repository is PUBLIC.** Anyone can read all of it: every commit on every branch, pull request titles and texts, CI
+> logs, and the agent files, this one included. A push cannot be taken back: a deleted commit lives on in forks and caches.
+
+Never write here, also not in a commit message or a branch name:
+
+- secrets, tokens, private paths, private contact data
+- names of colleagues, anything internal to an employer
+- names of private repositories or tools
+
+Not sure whether something is public? It is not: leave it out and ask the owner.
 
 GitHub shows `README.md` on the owner's profile page, so `main` is live. `blog/` holds articles, `assets/` their
 pictures.
@@ -50,7 +58,7 @@ broken then: look for `~/.claude/CLAUDE.md` and tell them.
 
 ## Editing
 
-- The profile is short: no résumé, no badges, no links to the articles: those just stay in `blog/`.
+- The profile is small and modest: simple words, no headings, no résumé, no badges, no links to the articles: those just stay in `blog/`.
 - `README.md` ends with the contact links and the opinions disclaimer (small print in `<sub>`): keep both, and add
   contact data nowhere else.
 - Plain Markdown. No generated statistics, decorative images or ornamental HTML, no "Open to work" banner and no hobbies
@@ -66,6 +74,7 @@ broken then: look for `~/.claude/CLAUDE.md` and tell them.
 2. Make the smallest change that does what was asked.
 3. Run `mise run check`. CI runs the same command, with the tool versions pinned in `mise.toml`.
 4. Show the owner the diff. Commit, push and open a pull request only after a yes: a pushed branch is already public.
+   `.claude/settings.json` makes Claude Code ask before that. It stops an accident, not every way to push.
 5. `main` takes signed commits only and no force-push. Work on a branch and merge through a pull request.
 
 The skill `profile-change` has the steps for a change that visitors see.
@@ -85,9 +94,9 @@ One source for every agent. Edit the source, never add a second copy of a text.
 
 | Agent | Reads |
 | --- | --- |
-| Claude Code | `CLAUDE.md`, `.claude/rules/`, `.claude/skills/` |
+| Claude Code | `CLAUDE.md`, `.claude/rules/`, `.claude/skills/`, `.claude/settings.json` |
 | Antigravity | `AGENTS.md` (a link to `CLAUDE.md`); `.agents/*.json` point at `.claude/` |
-| Codex | `AGENTS.md` |
+| Codex | `AGENTS.md`, `.codex/config.toml` |
 | GitHub Copilot | `.github/copilot-instructions.md`, a short summary of this file |
 
 Each instruction file, rule and skill says near its top `This repository is PUBLIC`; the check looks for the sentence.
