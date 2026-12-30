@@ -70,6 +70,15 @@ broken then: look for `~/.claude/CLAUDE.md` and tell them.
 
 The skill `profile-change` has the steps for a change that visitors see.
 
+## Versions
+
+[Renovate](https://docs.renovatebot.com/) is on for this repository: on the first day of a month it opens one pull request
+with the newer versions of tools, CI images and actions, `examples/` included. Nothing merges by itself.
+
+- Settings: `.github/renovate.json`. Logs: <https://developer.mend.io/github/posidoni>.
+- It does not see the versions in the `mise exec` lines of `examples/.gitlab-ci.yml`: raise them by hand in the same pull
+  request.
+
 ## Agent files
 
 One source for every agent. Edit the source, never add a second copy of a text.
