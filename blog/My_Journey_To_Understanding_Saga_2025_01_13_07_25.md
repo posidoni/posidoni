@@ -60,7 +60,7 @@ because there are not enough connections available to the database.
    have an uncommitted transaction but a successful RPC call. At worst, the
    database hangs because many transactions are stuck at commit or rollback.
 
-3. Even if everything works fine, what if the network is segmented? The network
+3. Even if everything works fine, what if the network is partitioned? The network
    is unreliable by assumption. What if we face a slowloris-style attack?
 
 4. The database and network call are tightly coupled, so a failure in one can
@@ -73,7 +73,7 @@ because there are not enough connections available to the database.
 
 Also, no fancy stuff will fix this schema. To name a few:
 
-- `BEGIN STATEMENT TIMEOUT 10 sec` — generally, to me this is a good
+- `SET LOCAL statement_timeout = '10s'` — generally, to me this is a good
 practice, also this is a decent starting point. However, still, it
 doesn't really solve anything. And for high load apps, in my opinion, such
 timeouts are a bad idea.
@@ -110,7 +110,7 @@ it should be assumed that any network call is unreliable and may fail.
 
 [Server A] <--✂️-----RPC RESPONSE ---[Server B]
 ^^ but something happens with the network and response is never
-received. This illustrates simple network segmentation.
+received. This illustrates a simple network partition.
 
 Response could also be delivered partially.
 Or, let's say, server A is shut down.
@@ -120,7 +120,7 @@ As you see, many things could go wrong with any network call.
 In professional data centers these troubles are not so common, but the
 traffic is so high, that:
 
-if that chance of network seg. is 1e-6 (0.0001%)
+if that chance of a network partition is 1e-6 (0.0001%)
 and we handle 1e+6 (1.000.000) transactions, 1 transaction will be
 lost/corrupted.
 
