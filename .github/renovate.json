@@ -1,0 +1,17 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "One pull request a month with the newer versions of tools and actions, examples/ included",
+  "extends": [
+    "config:recommended",
+    ":disableDependencyDashboard"
+  ],
+  "groupName": "tool versions",
+  "ignorePresets": [
+    ":ignoreModulesAndTests"
+  ],
+  "minimumReleaseAge": "7 days",
+  "schedule": [
+    "* * 1 * *"
+  ],
+  "separateMajorMinor": false
+}

@@ -77,5 +77,5 @@ files:                              # spelling and format of everything that is 
     - >-                            # a Python tool: uv installs it
       mise exec uv@0.14.0 yamllint@1.38.0 --
       yamllint --strict -d '{extends: default, rules: {line-length: {max: 120}}}' .
-    - mise exec tombi@1.12.6 -- tombi format --check
+    - mise exec tombi@1.12.8 -- tombi format --check
     - mise exec rumdl@0.4.4 -- rumdl check .
