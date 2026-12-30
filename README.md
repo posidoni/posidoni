@@ -6,9 +6,13 @@ Hi, I'm Mike, a backend engineer. I write Go and work on distributed systems: pr
 
 I have worked at [Ozon](https://github.com/ozontech), [Avito](https://github.com/avito-tech) and [inDrive](https://github.com/inDriver).
 
-Thanks to everyone who writes open source. Neovim, language servers, almost everything I use every day is your work.
+- **Tools:** I like the command line and `man`. I have used Neovim since 2022. Thanks to [@bezlant](https://github.com/bezlant), my study buddy in Neovim, Arch Linux and École 42.
+- **Open source:** almost everything I use every day was written by open-source authors. Thank you!
+- **This account:** I'm a real person. Sometimes I use LLM agents to open issues and pull requests. If you notice spam or something looks wrong, please contact me.
+- **Follows:** only by hand, never automatic. Mostly people whose work means something to me, or people I know.
+- **Stars:** by hand too. Projects I found interesting and checked at some point, not always ones I use every day.
 
-A real person runs this account. Sometimes I use LLM agents to open issues and pull requests. If you have a question, just write to me, I'm open to collaboration.
+Questions and ideas are welcome, I'm open to collaboration:
 
 [Email](mailto:mikhail.n.kuznetsov@gmail.com) · [LinkedIn](https://www.linkedin.com/in/mikenk/) · [Telegram](https://t.me/mikhailnkuz)
 
