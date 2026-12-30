@@ -7,8 +7,8 @@ internal to an employer, or names of private repositories or tools.
 GitHub shows `README.md` on the owner's profile page, so `main` is live. `blog/` holds articles, `assets/` their
 pictures.
 
-`examples/` holds commented files to copy from, as the owner likes them: `mise.toml`, `Taskfile.yml`, `.golangci.yml`,
-`.gitlab-ci.yml`, and the list of language servers.
+`examples/` holds commented files to copy from, as the owner likes them: `mise.toml`, `Taskfile.yml`, `Makefile`,
+`.golangci.yml`, `.gitlab-ci.yml`, and the list of language servers.
 
 ## No memory and no other rules? Start here
 
