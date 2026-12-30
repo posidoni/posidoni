@@ -1,18 +1,14 @@
-<!-- No title: the profile sidebar already shows the name. -->
+<!-- No title and no headings: the owner wants a small, modest page. -->
 <!-- rumdl-disable-file MD041 -->
 <!-- Agents: how I like to work is in AGENTS.md, commented examples are in examples/. -->
 
-Backend engineer. I write Go and work on distributed systems: pricing, payments, antifraud, data infrastructure and crypto.
+Hi, I'm Mike, a backend engineer. I write Go and work on distributed systems: pricing, payments, antifraud, data infrastructure and crypto.
 
-## Thank you, open source
+I have worked at [Ozon](https://github.com/ozontech), [Avito](https://github.com/avito-tech) and [inDrive](https://github.com/inDriver).
 
-Neovim, the language servers, Go and nearly everything else I use every day were written by open-source authors. I rely on your work for basically everything. Thank you!
+Thanks to everyone who writes open source. Neovim, language servers, almost everything I use every day is your work.
 
-## Who runs this account
-
-A real person. I sometimes use LLM agents to open issues and pull requests. If you have a question about one of them, ask me by email or Telegram: I am open to collaboration.
-
-## Contacts
+A real person runs this account. Sometimes I use LLM agents to open issues and pull requests. If you have a question, just write to me, I'm open to collaboration.
 
 [Email](mailto:mikhail.n.kuznetsov@gmail.com) · [LinkedIn](https://www.linkedin.com/in/mikenk/) · [Telegram](https://t.me/mikhailnkuz)
 
